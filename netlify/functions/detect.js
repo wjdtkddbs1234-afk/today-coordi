@@ -6,7 +6,7 @@ exports.handler = async function (event) {
   try {
     const { imageBase64 } = JSON.parse(event.body || "{}");
     const modelUrl =
-      "https://serverless.roboflow.com/s-workspace-34tyt/fashion-nh7cx-1i9cn-1-rfdetr-small-t1?api_key=rf_ZfzJFFmsHYeeFdYDsY0PKZ5R4hm1";
+      "https://serverless.roboflow.com/s-workspace-34tyt/fashion-nh7cx-1i9cn-1-rfdetr-small-t1?api_key=6Oc6NWKeaMiqN8tHSeTH";
 
     const res = await fetch(modelUrl, {
       method: "POST",

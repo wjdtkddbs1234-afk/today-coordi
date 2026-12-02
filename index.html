@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>오늘 코디 - 내 손안의 AI 옷장</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eff1f5;
+      --border: #e6e8ec;
+      --text: #111827;
+      --text-sub: #6b7280;
+      --text-muted: #9ca3af;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --nav-height: 68px;
+      --header-height: 56px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Header */
+    .app-header {
+      height: var(--header-height);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Main */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 18px calc(var(--nav-height) + 24px + env(safe-area-inset-bottom));
+      scroll-behavior: smooth;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 18px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.9;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* ===================== TAB 1: 오늘 코디 ===================== */
+    .codi-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .codi-actions .btn {
+      flex: 1;
+    }
+
+    .codi-board {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .codi-board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+      gap: 8px;
+    }
+
+    .codi-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .codi-hint {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      text-align: right;
+    }
+
+    .codi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .codi-slot {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .codi-slot.wide {
+      grid-column: span 2;
+    }
+
+    .codi-slot.pinned {
+      border-color: var(--accent);
+      background: #fafcff;
+    }
+
+    .codi-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .slot-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .pin-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .codi-slot.pinned .pin-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .codi-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .codi-slot.wide .codi-img-wrap {
+      aspect-ratio: 16 / 10;
+    }
+
+    .codi-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+    }
+
+    .codi-sub {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .codi-reason {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .codi-reason-icon {
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .codi-notice {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      font-size: 12px;
+      color: var(--accent);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-card {
+      background: var(--surface);
+      border: 1px dashed #d1d5db;
+      border-radius: var(--radius-lg);
+      padding: 34px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 6px;
+      line-height: 1.5;
+    }
+
+    /* ===================== TAB 2: 내 옷장 ===================== */
+    .closet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .closet-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .closet-card.is-excluded {
+      border-color: #fecaca;
+    }
+
+    .closet-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .closet-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 8px;
+      transition: opacity 0.15s ease;
+    }
+
+    .closet-card.is-excluded .closet-thumb img {
+      opacity: 0.45;
+      filter: grayscale(40%);
+    }
+
+    .excluded-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .delete-item-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-sub);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .delete-item-btn:hover {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    .closet-meta {
+      padding: 8px 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .closet-cat {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .closet-sub {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .closet-tag-bar {
+      padding: 0 8px 8px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+
+    .style-tag-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .style-tag-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .style-tag-btn.active[data-tag="exclude"] {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ===================== TAB 3: 옷 찍기 ===================== */
+    .upload-zone {
+      background: var(--surface);
+      border: 1.5px dashed #d1d5db;
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .upload-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .preview-box {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #111;
+      margin-bottom: 12px;
+    }
+
+    .preview-box canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 280px;
+      object-fit: contain;
+      background: var(--surface);
+    }
+
+    .analyzing-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* API Diagnostic Box */
+    .api-status-box {
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .api-status-box.is-success {
+      border-color: #a7f3d0;
+      background: var(--success-soft);
+      color: #065f46;
+    }
+
+    .api-status-box.is-warn {
+      border-color: #fde68a;
+      background: var(--warn-soft);
+      color: #92400e;
+    }
+
+    .api-status-box.is-error {
+      border-color: #fecaca;
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    .api-status-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .api-status-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+    }
+
+    .api-debug-row {
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .api-debug-label {
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .api-debug-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 2px 5px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .detected-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .detected-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: #fff;
+    }
+
+    .detected-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .detected-thumb {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      object-fit: contain;
+      padding: 4px;
+    }
+
+    .detected-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detected-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .detected-class {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .detected-conf {
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .detected-color-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .detected-check {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .sub-label-small {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 8px 0 5px;
+    }
+
+    .cat-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .cat-pill.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .cat-pill.selected[data-tag="exclude"] {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .manual-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+
+    .manual-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .manual-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .manual-cat-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: var(--radius-sm);
+      padding: 11px 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .manual-cat-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .capture-footer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">O</div>
+        <span class="brand-title">오늘 코디</span>
+      </div>
+      <div class="header-count" id="headerCount">옷장 0벌</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- 1. 오늘 코디 탭 -->
+      <section id="tab-codi" class="tab-panel active">
+        <div class="section-head">
+          <h1 class="section-title">오늘 외출 코디</h1>
+          <p class="section-desc">색상 조화와 옷별 스타일 태그를 반영해 어울리는 세트를 추천해요.</p>
+        </div>
+
+        <div class="filter-bar" id="codiStyleBar">
+          <button type="button" class="filter-chip active" data-style="all">전체</button>
+          <button type="button" class="filter-chip" data-style="daily">일상</button>
+          <button type="button" class="filter-chip" data-style="work">출근</button>
+          <button type="button" class="filter-chip" data-style="workout">운동</button>
+        </div>
+
+        <div class="codi-actions">
+          <button type="button" class="btn btn-primary" id="btnGenerateCodi">
+            ✨ 오늘 외출 코디 만들기
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnShuffleCodi" style="display: none;">
+            🔄 다른 코디 보기
+          </button>
+        </div>
+
+        <div id="codiContainer"></div>
+      </section>
+
+      <!-- 2. 내 옷장 탭 -->
+      <section id="tab-closet" class="tab-panel">
+        <div class="section-head">
+          <h1 class="section-title">내 옷장</h1>
+          <p class="section-desc">5개 대분류별로 옷을 확인하고 스타일 태그를 지정하세요.</p>
+        </div>
+
+        <div class="filter-bar" id="closetFilterBar">
+          <button type="button" class="filter-chip active" data-filter="all">전체</button>
+          <button type="button" class="filter-chip" data-filter="top">상의</button>
+          <button type="button" class="filter-chip" data-filter="bottom">하의</button>
+          <button type="button" class="filter-chip" data-filter="outer">아우터</button>
+          <button type="button" class="filter-chip" data-filter="shoes">신발</button>
+          <button type="button" class="filter-chip" data-filter="hat">모자</button>
+        </div>
+
+        <div id="closetContainer"></div>
+      </section>
+
+      <!-- 3. 옷 찍기 탭 -->
+      <section id="tab-capture" class="tab-panel">
+        <div class="section-head">
+          <h1 class="section-title">옷 찍기</h1>
+          <p class="section-desc">옷 사진을 올리면 AI가 5개 대분류와 색상을 자동 분석해요.</p>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <div style="font-size: 30px; margin-bottom: 6px;">📸</div>
+          <div style="font-size: 14px; font-weight: 700;">옷 사진을 선택해 주세요</div>
+          <div style="font-size: 12px; color: var(--text-sub); margin-top: 4px;">
+            상의 · 하의 · 아우터 · 신발 · 모자를 자동으로 분류합니다
+          </div>
+          <div class="upload-btns">
+            <button type="button" class="btn btn-primary" id="btnCamera">카메라 촬영</button>
+            <button type="button" class="btn btn-secondary" id="btnGallery">앨범 선택</button>
+          </div>
+          <input type="file" accept="image/*" capture="environment" id="inputCamera" class="hidden-input" />
+          <input type="file" accept="image/*" id="inputGallery" class="hidden-input" />
+        </div>
+
+        <!-- Preview & Result Area -->
+        <div id="captureResultArea" style="display: none;">
+          <div class="preview-box">
+            <canvas id="previewCanvas"></canvas>
+            <div class="analyzing-overlay" id="analyzingOverlay" style="display: none;">
+              <div class="spinner"></div>
+              <span id="analyzingText">AI 서버에 이미지를 전송하고 있어요...</span>
+            </div>
+          </div>
+
+          <!-- API 호출 엔드포인트 / 상태 코드 / 에러 상세 표시 박스 (화면 차단 없음) -->
+          <div id="apiStatusBox" class="api-status-box" style="display: none;">
+            <div class="api-status-head">
+              <span id="apiStatusTitle">의류 인식 API 호출 결과</span>
+              <span class="api-status-badge" id="apiStatusCodeBadge">-</span>
+            </div>
+            <div class="api-debug-row">
+              <span class="api-debug-label">엔드포인트:</span>
+              <span class="api-debug-mono" id="apiDebugEndpoint"></span>
+            </div>
+            <div class="api-debug-row">
+              <span class="api-debug-label">상태 코드:</span>
+              <span id="apiDebugStatus"></span>
+            </div>
+            <div class="api-debug-row" id="apiDebugErrorRow" style="display: none;">
+              <span class="api-debug-label">상세 메시지:</span>
+              <span id="apiDebugError"></span>
+            </div>
+          </div>
+
+          <!-- 자동 인식 성공 시 크롭 리스트 -->
+          <div id="detectedList" class="detected-list"></div>
+
+          <!-- 인식 실패/API 오류 시 즉시 활성화되는 수동 선택 영역 -->
+          <div id="manualFallbackBox" class="manual-box" style="display: none;">
+            <p class="manual-title">직접 카테고리 선택</p>
+            <p class="manual-desc">자동 분류 없이도 아래 카테고리·스타일 태그를 선택하면 바로 저장하고 코디 추천에 쓸 수 있어요.</p>
+            <div class="manual-grid" id="manualCatGrid">
+              <button type="button" class="manual-cat-btn" data-cat="top" data-sub="manual-top">상의</button>
+              <button type="button" class="manual-cat-btn" data-cat="bottom" data-sub="manual-bottom">하의</button>
+              <button type="button" class="manual-cat-btn" data-cat="outer" data-sub="manual-outer">아우터</button>
+              <button type="button" class="manual-cat-btn" data-cat="shoes" data-sub="manual-shoes">신발</button>
+              <button type="button" class="manual-cat-btn" data-cat="hat" data-sub="manual-hat">모자</button>
+            </div>
+            <div class="sub-label-small">스타일 태그</div>
+            <div class="cat-selector" id="manualTagSelector">
+              <button type="button" class="cat-pill selected" data-tag="daily">일상</button>
+              <button type="button" class="cat-pill" data-tag="work">출근</button>
+              <button type="button" class="cat-pill" data-tag="workout">운동</button>
+              <button type="button" class="cat-pill" data-tag="exclude">코디제외</button>
+            </div>
+          </div>
+
+          <div class="capture-footer-actions">
+            <button type="button" class="btn btn-primary btn-full" id="btnSaveToCloset">
+              내 옷장에 저장
+            </button>
+            <button type="button" class="btn btn-secondary btn-full" id="btnResetCapture">
+              다른 사진 선택
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="codi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.2l5-.7L12 3z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>오늘 코디</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="closet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 3v18M9 10v2M15 10v2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>내 옷장</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="capture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="13" r="3.5"/>
+        </svg>
+        <span>옷 찍기</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      // ===================== Netlify Function 엔드포인트 =====================
+      const DETECT_ENDPOINT = "/.netlify/functions/detect";
+
+      // 5개 대분류 자동 매핑
+      const CLASS_TO_CATEGORY = {
+        "t-shirt": "top",
+        "longsleeve": "top",
+        "shirt": "top",
+        "hoodies": "top",
+        "top": "top",
+        "pants": "bottom",
+        "shorts": "bottom",
+        "skirt": "bottom",
+        "bottom": "bottom",
+        "outwear": "outer",
+        "jacket": "outer",
+        "coat": "outer",
+        "shoes": "shoes",
+        "sneaker": "shoes",
+        "boots": "shoes",
+        "hat": "hat",
+        "cap": "hat"
+      };
+
+      const CATEGORY_LABEL = {
+        top: "상의",
+        bottom: "하의",
+        outer: "아우터",
+        shoes: "신발",
+        hat: "모자"
+      };
+
+      const SUBCLASS_KO = {
+        "t-shirt": "티셔츠",
+        "longsleeve": "긴팔티",
+        "shirt": "셔츠",
+        "hoodies": "후드티",
+        "top": "상의",
+        "pants": "바지",
+        "shorts": "반바지",
+        "skirt": "스커트",
+        "bottom": "하의",
+        "outwear": "아우터",
+        "jacket": "재킷",
+        "coat": "코트",
+        "shoes": "신발",
+        "sneaker": "스니커즈",
+        "boots": "부츠",
+        "hat": "모자",
+        "cap": "캡모자",
+        "manual-top": "직접등록 상의",
+        "manual-bottom": "직접등록 하의",
+        "manual-outer": "직접등록 아우터",
+        "manual-shoes": "직접등록 신발",
+        "manual-hat": "직접등록 모자"
+      };
+
+      const CATEGORIES_LIST = [
+        { key: "top", label: "상의" },
+        { key: "bottom", label: "하의" },
+        { key: "outer", label: "아우터" },
+        { key: "shoes", label: "신발" },
+        { key: "hat", label: "모자" }
+      ];
+
+      const ITEM_STYLE_TAGS = [
+        { key: "daily", label: "일상" },
+        { key: "work", label: "출근" },
+        { key: "workout", label: "운동" },
+        { key: "exclude", label: "코디제외" }
+      ];
+
+      const STYLE_TAG_LABEL = {
+        all: "전체",
+        daily: "일상",
+        work: "출근",
+        workout: "운동",
+        exclude: "코디제외"
+      };
+
+      const STYLE_SUBCLASS_WEIGHTS = {
+        all: {},
+        daily: {
+          "t-shirt": 22, "longsleeve": 20, "hoodies": 20, "top": 18, "shirt": 14,
+          "pants": 20, "shorts": 16, "skirt": 16, "bottom": 18,
+          "outwear": 16, "jacket": 18, "coat": 14,
+          "shoes": 16, "sneaker": 20, "boots": 12,
+          "hat": 16, "cap": 18
+        },
+        work: {
+          "shirt": 40, "pants": 36, "skirt": 36, "coat": 38, "jacket": 36, "outwear": 32,
+          "shoes": 24, "boots": 22, "longsleeve": 18, "top": 14, "bottom": 14,
+          "t-shirt": -10, "hoodies": -35, "shorts": -38, "sneaker": -6, "hat": -30, "cap": -38
+        },
+        workout: {
+          "hoodies": 38, "t-shirt": 36, "shorts": 36, "pants": 30, "sneaker": 34, "cap": 26,
+          "top": 16, "bottom": 16, "longsleeve": 16, "shoes": 20, "hat": 18,
+          "outwear": 8, "jacket": 4, "coat": -25, "shirt": -35, "skirt": -35, "boots": -30
+        }
+      };
+
+      // App State
+      let closetItems = [];
+      let currentFilter = "all";
+      let selectedStyle = "all";
+      let currentOutfit = null;
+      let pinnedSlots = {};
+
+      // Capture State
+      let workingCanvas = null;
+      let detectedDrafts = [];
+      let manualMode = false;
+      let manualSelection = { category: null, subClass: null, styleTag: "daily" };
+      let manualCanvasColor = null;
+
+      // ===================== IndexedDB Helper =====================
+      const DB_NAME = "TodayCodiClosetDB";
+      const DB_VERSION = 1;
+      const STORE_NAME = "clothes";
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbGetAll() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => b.createdAt - a.createdAt);
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbAddMany(items) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          items.forEach((item) => store.put(item));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function dbDelete(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      // ===================== 색상 추출 & RGB/HSL 분석 =====================
+      function rgbToHsl(r, g, b) {
+        const rn = r / 255;
+        const gn = g / 255;
+        const bn = b / 255;
+        const max = Math.max(rn, gn, bn);
+        const min = Math.min(rn, gn, bn);
+        let h = 0;
+        let s = 0;
+        const l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+            case gn: h = (bn - rn) / d + 2; break;
+            case bn: h = (rn - gn) / d + 4; break;
+          }
+          h *= 60;
+        }
+
+        return {
+          h: Math.round(h),
+          s: Math.round(s * 100),
+          l: Math.round(l * 100)
+        };
+      }
+
+      function analyzeRgbColor(r, g, b) {
+        const { h, s, l } = rgbToHsl(r, g, b);
+
+        let isNeutral = false;
+        let colorName = "";
+
+        if (l <= 19 || (s <= 14 && l <= 30)) {
+          isNeutral = true;
+          colorName = l <= 15 ? "블랙" : "차콜";
+        } else if ((l >= 85 && s <= 24) || (s <= 14 && l >= 76)) {
+          isNeutral = true;
+          colorName = "화이트";
+        } else if (s <= 15) {
+          isNeutral = true;
+          colorName = "그레이";
+        } else if (h >= 200 && h <= 250 && l <= 34 && s <= 68) {
+          isNeutral = true;
+          colorName = "네이비";
+        } else if (h >= 20 && h <= 55 && s <= 48 && l >= 52) {
+          isNeutral = true;
+          colorName = "베이지";
+        } else if (h >= 16 && h <= 48 && s <= 46 && l > 19 && l < 52) {
+          isNeutral = true;
+          colorName = "브라운";
+        } else {
+          if (h < 15 || h >= 342) colorName = l >= 66 ? "핑크" : "레드";
+          else if (h < 38) colorName = "오렌지";
+          else if (h < 65) colorName = "옐로우";
+          else if (h < 155) colorName = (l < 36 && s < 45) ? "카키" : "그린";
+          else if (h < 195) colorName = "민트";
+          else if (h < 255) colorName = l >= 65 ? "스카이블루" : "블루";
+          else if (h < 292) colorName = "퍼플";
+          else colorName = "핑크";
+        }
+
+        const isVivid = !isNeutral && s >= 48 && l >= 22 && l <= 80;
+
+        return {
+          r, g, b,
+          h, s, l,
+          hex: `rgb(${r}, ${g}, ${b})`,
+          name: colorName,
+          isNeutral,
+          isVivid
+        };
+      }
+
+      function extractCenterColorFromCanvas(canvas) {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const startX = Math.floor(w * 0.25);
+        const startY = Math.floor(h * 0.25);
+        const sampleW = Math.max(1, Math.floor(w * 0.5));
+        const sampleH = Math.max(1, Math.floor(h * 0.5));
+
+        const imgData = ctx.getImageData(startX, startY, sampleW, sampleH).data;
+        const totalPixels = sampleW * sampleH;
+        const step = Math.max(1, Math.floor(totalPixels / 1500));
+
+        const buckets = new Map();
+        let count = 0;
+
+        for (let i = 0; i < imgData.length; i += 4 * step) {
+          if (imgData[i + 3] < 128) continue;
+          const r = imgData[i];
+          const g = imgData[i + 1];
+          const b = imgData[i + 2];
+          count++;
+
+          const key = `${Math.floor(r / 24)},${Math.floor(g / 24)},${Math.floor(b / 24)}`;
+          const bucket = buckets.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+          bucket.count++;
+          bucket.r += r;
+          bucket.g += g;
+          bucket.b += b;
+          buckets.set(key, bucket);
+        }
+
+        if (count === 0) return analyzeRgbColor(200, 200, 200);
+
+        let best = null;
+        for (const bucket of buckets.values()) {
+          if (!best || bucket.count > best.count) best = bucket;
+        }
+
+        return analyzeRgbColor(
+          Math.round(best.r / best.count),
+          Math.round(best.g / best.count),
+          Math.round(best.b / best.count)
+        );
+      }
+
+      function extractColorFromDataUrl(dataUrl) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = Math.min(200, img.naturalWidth || 100);
+            c.height = Math.min(200, img.naturalHeight || 100);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve(extractCenterColorFromCanvas(c));
+          };
+          img.onerror = () => resolve(analyzeRgbColor(200, 200, 200));
+          img.src = dataUrl;
+        });
+      }
+
+      async function ensureItemsNormalized(items) {
+        const updated = [];
+        for (const item of items) {
+          let dirty = false;
+          if (!item.color || typeof item.color.h !== "number") {
+            item.color = await extractColorFromDataUrl(item.imageDataUrl);
+            dirty = true;
+          }
+          if (!item.styleTag || !STYLE_TAG_LABEL[item.styleTag]) {
+            item.styleTag = "daily";
+            dirty = true;
+          }
+          if (item.category === "shoes_hat") {
+            item.category = (item.subClass === "hat" || item.subClass === "cap") ? "hat" : "shoes";
+            dirty = true;
+          } else if (item.category === "dress") {
+            item.category = "top";
+            dirty = true;
+          }
+          if (dirty) updated.push(item);
+        }
+        if (updated.length > 0) {
+          try {
+            await dbAddMany(updated);
+          } catch (e) {
+            console.warn("기존 옷 데이터 보완 저장 실패:", e);
+          }
+        }
+      }
+
+      // ===================== 색상 조화 점수 =====================
+      function scoreColorHarmony(c1, c2) {
+        if (!c1 || !c2) return 10;
+
+        if (c1.isNeutral && c2.isNeutral) {
+          const lightDiff = Math.abs(c1.l - c2.l);
+          return lightDiff >= 30 ? 34 : 26;
+        }
+
+        if (c1.isNeutral || c2.isNeutral) {
+          const chromatic = c1.isNeutral ? c2 : c1;
+          return chromatic.isVivid ? 36 : 31;
+        }
+
+        const hueDiff = Math.min(Math.abs(c1.h - c2.h), 360 - Math.abs(c1.h - c2.h));
+        const lightDiff = Math.abs(c1.l - c2.l);
+
+        if (c1.isVivid && c2.isVivid) {
+          if (hueDiff >= 110) return -68;
+          if (hueDiff >= 50) return -38;
+          if (hueDiff <= 28) return lightDiff >= 16 ? 16 : -6;
+          return 2;
+        }
+
+        if (hueDiff >= 130 && c1.s >= 38 && c2.s >= 38) return -18;
+        if (hueDiff <= 38) return lightDiff >= 12 ? 22 : 14;
+        return 10;
+      }
+
+      // ===================== Toast & Navigation =====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.remove("active"));
+        document.getElementById(`tab-${tabName}`).classList.add("active");
+        document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+
+        if (tabName === "closet") renderCloset();
+        if (tabName === "codi") renderCodiTab();
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function updateHeaderCount() {
+        const excludedCount = closetItems.filter((i) => i.styleTag === "exclude").length;
+        const countEl = document.getElementById("headerCount");
+        countEl.textContent = excludedCount > 0
+          ? `옷장 ${closetItems.length}벌 (제외 ${excludedCount})`
+          : `옷장 ${closetItems.length}벌`;
+      }
+
+      // ===================== Tab 3: 옷 찍기 & /.netlify/functions/detect 호출 =====================
+      const inputCamera = document.getElementById("inputCamera");
+      const inputGallery = document.getElementById("inputGallery");
+      const uploadZone = document.getElementById("uploadZone");
+      const captureResultArea = document.getElementById("captureResultArea");
+      const previewCanvas = document.getElementById("previewCanvas");
+      const analyzingOverlay = document.getElementById("analyzingOverlay");
+      const analyzingText = document.getElementById("analyzingText");
+
+      const apiStatusBox = document.getElementById("apiStatusBox");
+      const apiStatusTitle = document.getElementById("apiStatusTitle");
+      const apiStatusCodeBadge = document.getElementById("apiStatusCodeBadge");
+      const apiDebugEndpoint = document.getElementById("apiDebugEndpoint");
+      const apiDebugStatus = document.getElementById("apiDebugStatus");
+      const apiDebugErrorRow = document.getElementById("apiDebugErrorRow");
+      const apiDebugError = document.getElementById("apiDebugError");
+
+      const detectedListEl = document.getElementById("detectedList");
+      const manualFallbackBox = document.getElementById("manualFallbackBox");
+      const btnSaveToCloset = document.getElementById("btnSaveToCloset");
+
+      document.getElementById("btnCamera").addEventListener("click", () => inputCamera.click());
+      document.getElementById("btnGallery").addEventListener("click", () => inputGallery.click());
+      inputCamera.addEventListener("change", (e) => handleFileSelect(e.target.files[0]));
+      inputGallery.addEventListener("change", (e) => handleFileSelect(e.target.files[0]));
+      document.getElementById("btnResetCapture").addEventListener("click", resetCaptureView);
+
+      function resetCaptureView() {
+        inputCamera.value = "";
+        inputGallery.value = "";
+        workingCanvas = null;
+        detectedDrafts = [];
+        manualMode = false;
+        manualSelection = { category: null, subClass: null, styleTag: "daily" };
+        manualCanvasColor = null;
+        document.querySelectorAll(".manual-cat-btn").forEach((b) => b.classList.remove("selected"));
+        document.querySelectorAll("#manualTagSelector .cat-pill").forEach((p) => {
+          p.classList.toggle("selected", p.dataset.tag === "daily");
+        });
+        uploadZone.style.display = "block";
+        captureResultArea.style.display = "none";
+        apiStatusBox.style.display = "none";
+        detectedListEl.innerHTML = "";
+        manualFallbackBox.style.display = "none";
+      }
+
+      /**
+       * 같은 사이트의 /.netlify/functions/detect 로 POST(JSON: { imageBase64 }) 요청
+       */
+      async function callDetectFunction(imageBase64) {
+        console.group("[의류 인식 API 호출]");
+        console.log("호출 엔드포인트:", DETECT_ENDPOINT);
+        console.log("전송 이미지 크기(Base64):", `${Math.round(imageBase64.length / 1024)} KB`);
+
+        let response;
+        try {
+          response = await fetch(DETECT_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ imageBase64 })
+          });
+        } catch (networkErr) {
+          const errDetail = `${networkErr?.name || "TypeError"}: ${networkErr?.message || String(networkErr)}`;
+          console.error("응답 상태 코드: 없음 (네트워크 오류)");
+          console.error("상세 에러 메시지:", errDetail, networkErr);
+          console.groupEnd();
+          return {
+            ok: false,
+            endpoint: DETECT_ENDPOINT,
+            statusCode: null,
+            statusText: "요청 실패 (네트워크 오류)",
+            errorMessage: errDetail,
+            data: null
+          };
+        }
+
+        const statusCode = response.status;
+        const statusText = response.statusText || "";
+        const rawText = await response.text();
+        console.log("응답 상태 코드:", `${statusCode}${statusText ? ` ${statusText}` : ""}`);
+
+        let parsed = null;
+        try {
+          parsed = rawText ? JSON.parse(rawText) : null;
+        } catch (parseErr) {
+          const parseMsg = `응답 JSON 파싱 실패 (${parseErr.message}): ${rawText.slice(0, 240)}`;
+          console.error("상세 에러 메시지:", parseMsg);
+          console.groupEnd();
+          return {
+            ok: false,
+            endpoint: DETECT_ENDPOINT,
+            statusCode,
+            statusText,
+            errorMessage: parseMsg,
+            data: null
+          };
+        }
+
+        if (!response.ok) {
+          const detailedError =
+            parsed?.error?.message ||
+            (typeof parsed?.error === "string" ? parsed.error : null) ||
+            parsed?.message ||
+            parsed?.detail ||
+            rawText ||
+            `HTTP ${statusCode} 오류`;
+
+          console.error("상세 에러 메시지:", detailedError, parsed || rawText);
+          console.groupEnd();
+          return {
+            ok: false,
+            endpoint: DETECT_ENDPOINT,
+            statusCode,
+            statusText,
+            errorMessage: detailedError,
+            data: parsed
+          };
+        }
+
+        if (!parsed || typeof parsed !== "object") {
+          const emptyMsg = "API 응답 본문이 비어 있습니다.";
+          console.error("상세 에러 메시지:", emptyMsg);
+          console.groupEnd();
+          return {
+            ok: false,
+            endpoint: DETECT_ENDPOINT,
+            statusCode,
+            statusText,
+            errorMessage: emptyMsg,
+            data: null
+          };
+        }
+
+        if (parsed.error) {
+          const apiErr = typeof parsed.error === "string" ? parsed.error : JSON.stringify(parsed.error);
+          console.error("상세 에러 메시지:", apiErr, parsed);
+          console.groupEnd();
+          return {
+            ok: false,
+            endpoint: DETECT_ENDPOINT,
+            statusCode,
+            statusText,
+            errorMessage: apiErr,
+            data: parsed
+          };
+        }
+
+        // 서버리스 함수가 { predictions, image } 또는 { data: { predictions, image } } 중 어떤 형태로 주든 호환
+        const payload = (parsed.data && Array.isArray(parsed.data.predictions)) ? parsed.data : parsed;
+        console.log("탐지 응답(JSON):", payload);
+        console.groupEnd();
+
+        return {
+          ok: true,
+          endpoint: DETECT_ENDPOINT,
+          statusCode,
+          statusText,
+          errorMessage: "",
+          data: payload
+        };
+      }
+
+      function renderApiStatusBox({ level, badgeText, titleText, endpointText, statusText, detailMessage }) {
+        apiStatusBox.className = `api-status-box is-${level}`;
+        apiStatusCodeBadge.textContent = badgeText;
+        apiStatusTitle.textContent = titleText;
+        apiDebugEndpoint.textContent = endpointText;
+        apiDebugStatus.textContent = statusText;
+
+        if (detailMessage) {
+          apiDebugErrorRow.style.display = "block";
+          apiDebugError.textContent = detailMessage;
+        } else {
+          apiDebugErrorRow.style.display = "none";
+          apiDebugError.textContent = "";
+        }
+
+        apiStatusBox.style.display = "block";
+      }
+
+      async function handleFileSelect(file) {
+        if (!file) return;
+
+        uploadZone.style.display = "none";
+        captureResultArea.style.display = "block";
+        analyzingOverlay.style.display = "flex";
+        analyzingText.textContent = "AI 서버에 이미지를 전송하고 있어요...";
+        apiStatusBox.style.display = "none";
+        detectedListEl.innerHTML = "";
+        manualFallbackBox.style.display = "none";
+        btnSaveToCloset.disabled = true;
+
+        try {
+          const img = await loadImageFromFile(file);
+          workingCanvas = createNormalizedCanvas(img, 1024);
+          manualCanvasColor = extractCenterColorFromCanvas(workingCanvas);
+
+          drawToPreviewCanvas(workingCanvas, []);
+
+          const base64DataUrl = workingCanvas.toDataURL("image/jpeg", 0.86);
+          const imageBase64 = base64DataUrl.split(",")[1];
+
+          const apiResult = await callDetectFunction(imageBase64);
+          const statusStr = apiResult.statusCode !== null
+            ? `HTTP ${apiResult.statusCode}${apiResult.statusText ? ` (${apiResult.statusText})` : ""}`
+            : apiResult.statusText;
+
+          if (!apiResult.ok) {
+            showFailureAndManualSelection({
+              level: "error",
+              badgeText: apiResult.statusCode ? `API 오류 ${apiResult.statusCode}` : "연결 실패 (수동 저장)",
+              titleText: "자동 인식에 실패했습니다 — 아래에서 직접 선택해 저장할 수 있어요",
+              endpointText: apiResult.endpoint,
+              statusText: statusStr,
+              detailMessage: apiResult.errorMessage
+            });
+            return;
+          }
+
+          const result = apiResult.data;
+          const predictions = Array.isArray(result.predictions) ? result.predictions : [];
+
+          if (predictions.length === 0) {
+            const noDetectMsg = "API 응답은 정상(200)이지만 탐지된 옷 영역(predictions)이 0건입니다.";
+            console.warn("[의류 탐지 없음]", noDetectMsg, result);
+            showFailureAndManualSelection({
+              level: "warn",
+              badgeText: `탐지 0건 (${apiResult.statusCode})`,
+              titleText: "옷 영역을 찾지 못했습니다 — 아래에서 직접 선택해 저장해 주세요",
+              endpointText: apiResult.endpoint,
+              statusText: statusStr,
+              detailMessage: noDetectMsg
+            });
+            return;
+          }
+
+          const refW = result.image?.width || workingCanvas.width;
+          const refH = result.image?.height || workingCanvas.height;
+          const scaleX = workingCanvas.width / refW;
+          const scaleY = workingCanvas.height / refH;
+
+          const unmatchedClasses = [];
+          const validPreds = predictions
+            .map((p) => {
+              const cls = String(p.class || "").toLowerCase().trim();
+              const mappedCat = CLASS_TO_CATEGORY[cls];
+              if (!mappedCat) {
+                unmatchedClasses.push(cls || "(unknown)");
+                return null;
+              }
+              return {
+                ...p,
+                normalizedClass: cls,
+                category: mappedCat,
+                sx: p.x * scaleX,
+                sy: p.y * scaleY,
+                sw: p.width * scaleX,
+                sh: p.height * scaleY
+              };
+            })
+            .filter(Boolean)
+            .sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
+
+          if (validPreds.length === 0) {
+            const unmatchedMsg = `탐지된 클래스(${unmatchedClasses.join(", ")})가 5개 대분류(상의·하의·아우터·신발·모자)와 일치하지 않습니다.`;
+            console.warn("[의류 분류 매칭 실패]", unmatchedMsg, predictions);
+            showFailureAndManualSelection({
+              level: "warn",
+              badgeText: `매칭 없음 (${apiResult.statusCode})`,
+              titleText: "5개 대분류와 일치하는 항목이 없어 직접 선택을 열었어요",
+              endpointText: apiResult.endpoint,
+              statusText: statusStr,
+              detailMessage: unmatchedMsg
+            });
+            return;
+          }
+
+          // 자동 분류 성공
+          drawToPreviewCanvas(workingCanvas, validPreds);
+          detectedDrafts = validPreds.map((pred, idx) => {
+            const cropped = cropPrediction(workingCanvas, pred);
+            return {
+              id: `draft-${Date.now()}-${idx}`,
+              dataUrl: cropped.dataUrl,
+              color: cropped.color,
+              category: pred.category,
+              subClass: pred.normalizedClass,
+              styleTag: "daily",
+              confidence: pred.confidence ?? null,
+              selected: true
+            };
+          });
+
+          manualMode = false;
+          manualFallbackBox.style.display = "none";
+
+          renderApiStatusBox({
+            level: "success",
+            badgeText: `성공 (${apiResult.statusCode})`,
+            titleText: `자동 분류 완료 (${validPreds.length}개 인식)`,
+            endpointText: apiResult.endpoint,
+            statusText: statusStr,
+            detailMessage: ""
+          });
+
+          renderDetectedDrafts();
+          btnSaveToCloset.disabled = false;
+        } catch (err) {
+          const errMsg = err?.message || String(err);
+          console.error("[이미지 처리/분석 예외]", err);
+          showFailureAndManualSelection({
+            level: "error",
+            badgeText: "처리 오류 (수동 저장)",
+            titleText: "이미지 처리 중 오류가 발생했습니다 — 직접 선택해 저장할 수 있어요",
+            endpointText: DETECT_ENDPOINT,
+            statusText: "클라이언트 처리 오류",
+            detailMessage: errMsg
+          });
+        } finally {
+          analyzingOverlay.style.display = "none";
+        }
+      }
+
+      function showFailureAndManualSelection(statusInfo) {
+        manualMode = true;
+        manualSelection = { category: null, subClass: null, styleTag: "daily" };
+        document.querySelectorAll(".manual-cat-btn").forEach((b) => b.classList.remove("selected"));
+        document.querySelectorAll("#manualTagSelector .cat-pill").forEach((p) => {
+          p.classList.toggle("selected", p.dataset.tag === "daily");
+        });
+
+        renderApiStatusBox(statusInfo);
+        detectedListEl.innerHTML = "";
+        manualFallbackBox.style.display = "block";
+        btnSaveToCloset.disabled = true;
+      }
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("이미지 파일을 불러오지 못했습니다."));
+          };
+          img.src = url;
+        });
+      }
+
+      function createNormalizedCanvas(img, maxSize) {
+        const ratio = Math.min(1, maxSize / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * ratio));
+        const h = Math.max(1, Math.round(img.naturalHeight * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        return canvas;
+      }
+
+      function drawToPreviewCanvas(sourceCanvas, preds) {
+        previewCanvas.width = sourceCanvas.width;
+        previewCanvas.height = sourceCanvas.height;
+        const ctx = previewCanvas.getContext("2d");
+        ctx.drawImage(sourceCanvas, 0, 0);
+
+        preds.forEach((p) => {
+          const x = p.sx - p.sw / 2;
+          const y = p.sy - p.sh / 2;
+          ctx.lineWidth = Math.max(2, Math.round(sourceCanvas.width / 220));
+          ctx.strokeStyle = "#2563eb";
+          ctx.strokeRect(x, y, p.sw, p.sh);
+
+          const label = `${CATEGORY_LABEL[p.category]} (${p.normalizedClass})`;
+          const fontSize = Math.max(12, Math.round(sourceCanvas.width / 40));
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          const textW = ctx.measureText(label).width;
+          const labelY = Math.max(fontSize + 8, y);
+
+          ctx.fillStyle = "#2563eb";
+          ctx.fillRect(x, labelY - fontSize - 8, textW + 12, fontSize + 8);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(label, x + 6, labelY - 6);
+        });
+      }
+
+      function cropPrediction(sourceCanvas, pred) {
+        const cropX = Math.max(0, Math.round(pred.sx - pred.sw / 2));
+        const cropY = Math.max(0, Math.round(pred.sy - pred.sh / 2));
+        const cropW = Math.max(1, Math.min(sourceCanvas.width - cropX, Math.round(pred.sw)));
+        const cropH = Math.max(1, Math.min(sourceCanvas.height - cropY, Math.round(pred.sh)));
+
+        const scale = Math.min(1, 640 / Math.max(cropW, cropH));
+        const outW = Math.max(1, Math.round(cropW * scale));
+        const outH = Math.max(1, Math.round(cropH * scale));
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        outCanvas.getContext("2d").drawImage(sourceCanvas, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+
+        return {
+          dataUrl: outCanvas.toDataURL("image/jpeg", 0.88),
+          color: extractCenterColorFromCanvas(outCanvas)
+        };
+      }
+
+      function renderDetectedDrafts() {
+        detectedListEl.innerHTML = "";
+        detectedDrafts.forEach((draft, index) => {
+          const card = document.createElement("div");
+          card.className = "detected-card";
+
+          const confText = draft.confidence !== null ? `${Math.round(draft.confidence * 100)}%` : "인식됨";
+          const subLabel = SUBCLASS_KO[draft.subClass] || draft.subClass;
+          const catLabel = CATEGORY_LABEL[draft.category];
+          const colorInfo = draft.color;
+
+          card.innerHTML = `
+            <div class="detected-top">
+              <img src="${draft.dataUrl}" alt="크롭 미리보기" class="detected-thumb" />
+              <div class="detected-info">
+                <div class="detected-title-row">
+                  <span class="detected-class">${catLabel} · ${subLabel} (${draft.subClass})</span>
+                  <span class="detected-conf">${confText}</span>
+                </div>
+                <div class="detected-color-row">
+                  <span class="color-dot" style="background:${colorInfo.hex}"></span>
+                  <span>주요 색상: <strong>${colorInfo.name}</strong></span>
+                </div>
+                <label class="detected-check">
+                  <input type="checkbox" ${draft.selected ? "checked" : ""} data-draft-check="${index}" />
+                  <span>이 옷 저장하기</span>
+                </label>
+              </div>
+            </div>
+            <div class="sub-label-small">자동 분류 (필요 시 수정)</div>
+            <div class="cat-selector">
+              ${CATEGORIES_LIST.map((c) => `
+                <button type="button"
+                        class="cat-pill ${draft.category === c.key ? "selected" : ""}"
+                        data-draft-idx="${index}"
+                        data-cat="${c.key}">
+                  ${c.label}
+                </button>
+              `).join("")}
+            </div>
+            <div class="sub-label-small">스타일 태그</div>
+            <div class="cat-selector">
+              ${ITEM_STYLE_TAGS.map((t) => `
+                <button type="button"
+                        class="cat-pill ${draft.styleTag === t.key ? "selected" : ""}"
+                        data-draft-tag-idx="${index}"
+                        data-tag="${t.key}">
+                  ${t.label}
+                </button>
+              `).join("")}
+            </div>
+          `;
+          detectedListEl.appendChild(card);
+        });
+
+        detectedListEl.querySelectorAll("[data-draft-check]").forEach((cb) => {
+          cb.addEventListener("change", (e) => {
+            const idx = Number(e.target.dataset.draftCheck);
+            detectedDrafts[idx].selected = e.target.checked;
+            updateSaveButtonState();
+          });
+        });
+
+        detectedListEl.querySelectorAll("[data-draft-idx]").forEach((pill) => {
+          pill.addEventListener("click", (e) => {
+            const idx = Number(e.target.dataset.draftIdx);
+            detectedDrafts[idx].category = e.target.dataset.cat;
+            renderDetectedDrafts();
+          });
+        });
+
+        detectedListEl.querySelectorAll("[data-draft-tag-idx]").forEach((pill) => {
+          pill.addEventListener("click", (e) => {
+            const idx = Number(e.target.dataset.draftTagIdx);
+            detectedDrafts[idx].styleTag = e.target.dataset.tag;
+            renderDetectedDrafts();
+          });
+        });
+
+        updateSaveButtonState();
+      }
+
+      document.querySelectorAll(".manual-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".manual-cat-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          manualSelection.category = btn.dataset.cat;
+          manualSelection.subClass = btn.dataset.sub;
+          btnSaveToCloset.disabled = false;
+        });
+      });
+
+      document.querySelectorAll("#manualTagSelector .cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#manualTagSelector .cat-pill").forEach((p) => p.classList.remove("selected"));
+          pill.classList.add("selected");
+          manualSelection.styleTag = pill.dataset.tag;
+        });
+      });
+
+      function updateSaveButtonState() {
+        if (manualMode) {
+          btnSaveToCloset.disabled = !manualSelection.category;
+        } else {
+          btnSaveToCloset.disabled = !detectedDrafts.some((d) => d.selected);
+        }
+      }
+
+      btnSaveToCloset.addEventListener("click", async () => {
+        if (!workingCanvas) return;
+        const now = Date.now();
+        let itemsToSave = [];
+
+        if (manualMode) {
+          if (!manualSelection.category) return;
+          const scale = Math.min(1, 640 / Math.max(workingCanvas.width, workingCanvas.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(workingCanvas.width * scale);
+          c.height = Math.round(workingCanvas.height * scale);
+          c.getContext("2d").drawImage(workingCanvas, 0, 0, c.width, c.height);
+
+          itemsToSave.push({
+            id: `item-${now}-${Math.random().toString(36).slice(2, 7)}`,
+            imageDataUrl: c.toDataURL("image/jpeg", 0.86),
+            color: manualCanvasColor || extractCenterColorFromCanvas(c),
+            category: manualSelection.category,
+            subClass: manualSelection.subClass,
+            styleTag: manualSelection.styleTag || "daily",
+            confidence: null,
+            createdAt: now
+          });
+        } else {
+          const selectedDrafts = detectedDrafts.filter((d) => d.selected);
+          itemsToSave = selectedDrafts.map((d, i) => ({
+            id: `item-${now + i}-${Math.random().toString(36).slice(2, 7)}`,
+            imageDataUrl: d.dataUrl,
+            color: d.color,
+            category: d.category,
+            subClass: d.subClass,
+            styleTag: d.styleTag || "daily",
+            confidence: d.confidence,
+            createdAt: now + i
+          }));
+        }
+
+        if (itemsToSave.length === 0) return;
+
+        await dbAddMany(itemsToSave);
+        closetItems = await dbGetAll();
+        updateHeaderCount();
+        showToast(`${itemsToSave.length}벌을 내 옷장에 저장했어요!`);
+        resetCaptureView();
+        switchTab("closet");
+      });
+
+      // ===================== Tab 2: 내 옷장 =====================
+      document.querySelectorAll("#closetFilterBar .filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#closetFilterBar .filter-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          currentFilter = chip.dataset.filter;
+          renderCloset();
+        });
+      });
+
+      async function updateItemStyleTag(itemId, newTag) {
+        const target = closetItems.find((i) => i.id === itemId);
+        if (!target || target.styleTag === newTag) return;
+
+        target.styleTag = newTag;
+        await dbAddMany([target]);
+
+        if (newTag === "exclude") {
+          pruneInvalidPinsAndOutfit(itemId);
+          showToast("이 옷은 코디 추천에서 제외됩니다.");
+        } else {
+          showToast(`'${STYLE_TAG_LABEL[newTag]}' 태그로 변경했어요.`);
+        }
+
+        updateHeaderCount();
+        renderCloset();
+      }
+
+      function renderCloset() {
+        const container = document.getElementById("closetContainer");
+        const filtered = currentFilter === "all"
+          ? closetItems
+          : closetItems.filter((item) => item.category === currentFilter);
+
+        document.querySelectorAll("#closetFilterBar .filter-chip").forEach((chip) => {
+          const f = chip.dataset.filter;
+          const baseName = {
+            all: "전체",
+            top: "상의",
+            bottom: "하의",
+            outer: "아우터",
+            shoes: "신발",
+            hat: "모자"
+          }[f];
+          const count = f === "all"
+            ? closetItems.length
+            : closetItems.filter((i) => i.category === f).length;
+          chip.textContent = `${baseName} ${count}`;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon">👕</div>
+              <p class="empty-title">저장된 옷이 없어요</p>
+              <p class="empty-desc">'옷 찍기' 탭에서 내 옷을 촬영하거나<br>사진을 올려 옷장을 채워보세요.</p>
+              <button type="button" class="btn btn-primary" id="btnGoCaptureFromCloset">옷 찍으러 가기</button>
+            </div>
+          `;
+          document.getElementById("btnGoCaptureFromCloset").addEventListener("click", () => switchTab("capture"));
+          return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "closet-grid";
+
+        filtered.forEach((item) => {
+          const isExcluded = item.styleTag === "exclude";
+          const currentTag = item.styleTag || "daily";
+          const card = document.createElement("div");
+          card.className = `closet-card ${isExcluded ? "is-excluded" : ""}`;
+
+          const catLabel = CATEGORY_LABEL[item.category] || "상의";
+          const subLabel = SUBCLASS_KO[item.subClass] || item.subClass || "";
+          const colorDotHtml = item.color
+            ? `<span class="color-dot" style="background:${item.color.hex}" title="${item.color.name}"></span>`
+            : "";
+
+          card.innerHTML = `
+            <div class="closet-thumb">
+              <img src="${item.imageDataUrl}" alt="${catLabel}" loading="lazy" />
+              ${isExcluded ? `<span class="excluded-badge">코디 제외</span>` : ""}
+              <button type="button" class="delete-item-btn" title="삭제" data-delete-id="${item.id}">✕</button>
+            </div>
+            <div class="closet-meta">
+              <span class="closet-cat">${catLabel}</span>
+              <span class="closet-sub">${colorDotHtml}${subLabel}</span>
+            </div>
+            <div class="closet-tag-bar">
+              ${ITEM_STYLE_TAGS.map((t) => `
+                <button type="button"
+                        class="style-tag-btn ${currentTag === t.key ? "active" : ""}"
+                        data-item-id="${item.id}"
+                        data-tag="${t.key}">
+                  ${t.label}
+                </button>
+              `).join("")}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        container.innerHTML = "";
+        container.appendChild(grid);
+
+        container.querySelectorAll("[data-delete-id]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.deleteId;
+            if (!confirm("이 옷을 옷장에서 삭제할까요?")) return;
+            await dbDelete(id);
+            closetItems = await dbGetAll();
+            pruneInvalidPinsAndOutfit(id);
+            updateHeaderCount();
+            renderCloset();
+            showToast("옷장에서 삭제했어요.");
+          });
+        });
+
+        container.querySelectorAll(".style-tag-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            updateItemStyleTag(btn.dataset.itemId, btn.dataset.tag);
+          });
+        });
+      }
+
+      function pruneInvalidPinsAndOutfit(targetId) {
+        Object.keys(pinnedSlots).forEach((slot) => {
+          if (pinnedSlots[slot]?.id === targetId) {
+            delete pinnedSlots[slot];
+          }
+        });
+        if (currentOutfit) {
+          const mainCleared =
+            currentOutfit.top?.id === targetId ||
+            currentOutfit.bottom?.id === targetId;
+
+          if (mainCleared) {
+            currentOutfit = null;
+          } else {
+            ["outer", "shoes", "hat"].forEach((slot) => {
+              if (currentOutfit[slot]?.id === targetId) {
+                currentOutfit[slot] = null;
+              }
+            });
+          }
+        }
+      }
+
+      // ===================== Tab 1: 코디 추천 알고리즘 =====================
+      const btnGenerateCodi = document.getElementById("btnGenerateCodi");
+      const btnShuffleCodi = document.getElementById("btnShuffleCodi");
+
+      btnGenerateCodi.addEventListener("click", () => generateOutfit());
+      btnShuffleCodi.addEventListener("click", () => generateOutfit());
+
+      document.querySelectorAll("#codiStyleBar .filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#codiStyleBar .filter-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          selectedStyle = chip.dataset.style;
+
+          const hasEligibleMain = closetItems.some(
+            (i) => i.styleTag !== "exclude" && ["top", "bottom"].includes(i.category)
+          );
+          if (hasEligibleMain && currentOutfit) {
+            generateOutfit();
+          } else {
+            renderCodiTab();
+          }
+        });
+      });
+
+      function getItemStyleMatchScore(item, styleKey) {
+        if (!item) return 0;
+        const subWeights = STYLE_SUBCLASS_WEIGHTS[styleKey] || {};
+        const subScore = subWeights[item.subClass] ?? 0;
+
+        if (styleKey === "all") return subScore;
+        const tagBonus = item.styleTag === styleKey ? 130 : 0;
+        return tagBonus + subScore;
+      }
+
+      function pickFromTopTier(scoredCandidates, margin = 20) {
+        if (!scoredCandidates || scoredCandidates.length === 0) return null;
+        scoredCandidates.sort((a, b) => b.score - a.score);
+        const topScore = scoredCandidates[0].score;
+        const tier = scoredCandidates.filter((c) => c.score >= topScore - margin).slice(0, 6);
+        const idx = Math.floor(Math.random() * tier.length);
+        return tier[idx];
+      }
+
+      function pickBestOptionalItem(arr, pinnedItem, baseItems, prevItemId, styleKey) {
+        if (pinnedItem) return pinnedItem;
+        if (!arr || arr.length === 0) return null;
+
+        const scored = arr.map((item) => {
+          let score = getItemStyleMatchScore(item, styleKey);
+
+          if (styleKey === "all" && baseItems.some((b) => b.styleTag === item.styleTag)) {
+            score += 14;
+          }
+
+          if (baseItems.length > 0) {
+            const harmonySum = baseItems.reduce(
+              (acc, base) => acc + scoreColorHarmony(item.color, base.color),
+              0
+            );
+            score += harmonySum / baseItems.length;
+          }
+          if (prevItemId && item.id === prevItemId && arr.length > 1) {
+            score -= 18;
+          }
+          return { item, score };
+        });
+
+        return pickFromTopTier(scored, 18)?.item || null;
+      }
+
+      function buildRecommendationReason(outfit, styleKey) {
+        const items = [outfit.top, outfit.bottom].filter(Boolean);
+        const dominantTag = styleKey !== "all"
+          ? STYLE_TAG_LABEL[styleKey]
+          : (items[0]?.styleTag ? STYLE_TAG_LABEL[items[0].styleTag] : "데일리");
+
+        const top = outfit.top;
+        const bottom = outfit.bottom;
+
+        if (!top || !bottom) {
+          const single = top || bottom;
+          const sub = SUBCLASS_KO[single.subClass] || CATEGORY_LABEL[single.category];
+          return `${sub}을(를) 중심으로 구성한 ${dominantTag} 코디`;
+        }
+
+        const tc = top.color;
+        const bc = bottom.color;
+        const topSub = SUBCLASS_KO[top.subClass] || "상의";
+        const botSub = SUBCLASS_KO[bottom.subClass] || "하의";
+
+        if (styleKey === "workout") {
+          if (tc?.isNeutral && bc?.isNeutral) {
+            return `무채색 ${topSub}·${botSub} 조합으로 활동성을 높인 운동 코디`;
+          }
+          if (bc?.isNeutral && !tc?.isNeutral) {
+            return `무채색 하의에 ${tc.name} ${topSub}로 활력을 준 운동 코디`;
+          }
+          return `편안한 ${topSub}와 ${botSub} 조합이 돋보이는 운동 코디`;
+        }
+
+        if (styleKey === "work") {
+          if (tc?.isNeutral && bc?.isNeutral) {
+            return `${tc.name}·${bc.name} 뉴트럴 조합으로 단정하게 완성한 출근 코디`;
+          }
+          if (bc?.isNeutral && !tc?.isNeutral) {
+            return `단정한 ${bc.name} 하의에 ${tc.name} 상의로 포인트를 준 출근 코디`;
+          }
+          if (tc?.isNeutral && !bc?.isNeutral) {
+            return `깔끔한 ${tc.name} 상의로 ${bc.name} 하의를 균형 있게 잡은 출근 코디`;
+          }
+          return `${topSub}와 ${botSub}의 톤이 단정하게 어우러진 출근 코디`;
+        }
+
+        if (bc?.isNeutral && tc && !tc.isNeutral) {
+          return `무채색 하의에 ${tc.name} 포인트 상의를 매치한 ${dominantTag} 코디`;
+        }
+        if (tc?.isNeutral && bc && !bc.isNeutral) {
+          return `깔끔한 ${tc.name} 상의에 ${bc.name} 하의로 포인트를 준 ${dominantTag} 코디`;
+        }
+        if (tc?.isNeutral && bc?.isNeutral) {
+          if (tc.name === bc.name) {
+            return `${tc.name} 원톤으로 깔끔하게 통일감을 준 ${dominantTag} 코디`;
+          }
+          return `${tc.name}·${bc.name} 무채색 조합으로 실패 없는 ${dominantTag} 코디`;
+        }
+        if (tc && bc) {
+          return `비슷한 톤의 ${tc.name}·${bc.name} 컬러가 자연스럽게 이어지는 ${dominantTag} 코디`;
+        }
+
+        return `내 옷장 아이템의 조화를 고려해 추천한 ${dominantTag} 코디`;
+      }
+
+      function generateOutfit() {
+        const eligibleItems = closetItems.filter((i) => i.styleTag !== "exclude");
+        const eligibleIds = new Set(eligibleItems.map((i) => i.id));
+
+        Object.keys(pinnedSlots).forEach((k) => {
+          if (!eligibleIds.has(pinnedSlots[k]?.id)) delete pinnedSlots[k];
+        });
+
+        const tops = eligibleItems.filter((i) => i.category === "top");
+        const bottoms = eligibleItems.filter((i) => i.category === "bottom");
+        const outers = eligibleItems.filter((i) => i.category === "outer");
+        const shoesList = eligibleItems.filter((i) => i.category === "shoes");
+        const hatsList = eligibleItems.filter((i) => i.category === "hat");
+
+        if (tops.length === 0 && bottoms.length === 0) {
+          currentOutfit = null;
+          renderCodiTab();
+          showToast("코디 가능한 상의·하의를 등록해 주세요!");
+          return;
+        }
+
+        const prev = currentOutfit || {};
+        const baseCandidates = [];
+        const topPool = pinnedSlots.top ? [pinnedSlots.top] : (tops.length > 0 ? tops : [null]);
+        const bottomPool = pinnedSlots.bottom ? [pinnedSlots.bottom] : (bottoms.length > 0 ? bottoms : [null]);
+
+        for (const t of topPool) {
+          for (const b of bottomPool) {
+            let score = 0;
+            if (t && b) {
+              score += scoreColorHarmony(t.color, b.color);
+              score += getItemStyleMatchScore(t, selectedStyle) + getItemStyleMatchScore(b, selectedStyle);
+              if (selectedStyle === "all" && t.styleTag === b.styleTag) {
+                score += 22;
+              }
+              if (prev.top?.id === t.id && prev.bottom?.id === b.id && (topPool.length > 1 || bottomPool.length > 1)) {
+                score -= 22;
+              }
+            } else {
+              const single = t || b;
+              score += getItemStyleMatchScore(single, selectedStyle) - 40;
+            }
+            baseCandidates.push({ top: t, bottom: b, score });
+          }
+        }
+
+        const chosenBase = pickFromTopTier(baseCandidates, 20) || {
+          top: tops[0] || null,
+          bottom: bottoms[0] || null
+        };
+
+        const baseItems = [chosenBase.top, chosenBase.bottom].filter(Boolean);
+
+        const outer = pickBestOptionalItem(outers, pinnedSlots.outer, baseItems, prev.outer?.id, selectedStyle);
+        const shoes = pickBestOptionalItem(shoesList, pinnedSlots.shoes, baseItems, prev.shoes?.id, selectedStyle);
+        const hat = pickBestOptionalItem(hatsList, pinnedSlots.hat, baseItems, prev.hat?.id, selectedStyle);
+
+        const nextOutfit = {
+          top: chosenBase.top,
+          bottom: chosenBase.bottom,
+          outer,
+          shoes,
+          hat,
+          style: selectedStyle,
+          reason: ""
+        };
+        nextOutfit.reason = buildRecommendationReason(nextOutfit, selectedStyle);
+
+        currentOutfit = nextOutfit;
+        renderCodiTab();
+      }
+
+      function togglePin(slotKey, item) {
+        if (!item) return;
+        if (pinnedSlots[slotKey]?.id === item.id) {
+          delete pinnedSlots[slotKey];
+          showToast("고정을 해제했어요.");
+        } else {
+          pinnedSlots[slotKey] = item;
+          showToast(`${CATEGORY_LABEL[item.category]}을(를) 고정했어요!`);
+        }
+        renderCodiTab();
+      }
+
+      function renderCodiTab() {
+        const container = document.getElementById("codiContainer");
+        const eligibleMain = closetItems.some(
+          (i) => i.styleTag !== "exclude" && ["top", "bottom"].includes(i.category)
+        );
+
+        if (!eligibleMain) {
+          btnShuffleCodi.style.display = "none";
+          btnGenerateCodi.style.display = "inline-flex";
+          const hasOnlyExcluded = closetItems.some((i) => ["top", "bottom"].includes(i.category));
+          container.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon">✨</div>
+              <p class="empty-title">${hasOnlyExcluded ? "코디 가능한 옷이 없어요" : "아직 추천할 옷이 부족해요"}</p>
+              <p class="empty-desc">${
+                hasOnlyExcluded
+                  ? "모든 상의·하의가 '코디제외' 상태입니다.<br>내 옷장에서 태그를 변경하거나 새 옷을 등록해 주세요."
+                  : "상의·하의를 등록하면<br>색상과 스타일 태그에 맞춰 오늘의 코디를 짜드려요."
+              }</p>
+              <button type="button" class="btn btn-primary" id="btnGoActionFromCodi">
+                ${hasOnlyExcluded ? "내 옷장 확인하기" : "첫 옷 찍으러 가기"}
+              </button>
+            </div>
+          `;
+          document.getElementById("btnGoActionFromCodi").addEventListener("click", () => {
+            switchTab(hasOnlyExcluded ? "closet" : "capture");
+          });
+          return;
+        }
+
+        if (!currentOutfit) {
+          btnShuffleCodi.style.display = "none";
+          btnGenerateCodi.style.display = "inline-flex";
+          const eligibleCount = closetItems.filter((i) => i.styleTag !== "exclude").length;
+          container.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon">👔</div>
+              <p class="empty-title">오늘 뭐 입지? 고민 끝!</p>
+              <p class="empty-desc">코디 가능한 옷 <strong>${eligibleCount}벌</strong>이 준비되어 있어요.<br>위에서 스타일을 고르고 코디 만들기 버튼을 눌러보세요.</p>
+            </div>
+          `;
+          return;
+        }
+
+        btnGenerateCodi.style.display = "none";
+        btnShuffleCodi.style.display = "inline-flex";
+
+        const slotsToRender = [];
+        if (currentOutfit.top) {
+          slotsToRender.push({
+            key: "top",
+            label: "상의",
+            item: currentOutfit.top,
+            wide: !currentOutfit.bottom && !currentOutfit.outer
+          });
+        }
+        if (currentOutfit.bottom) {
+          slotsToRender.push({
+            key: "bottom",
+            label: "하의",
+            item: currentOutfit.bottom,
+            wide: !currentOutfit.top
+          });
+        }
+        if (currentOutfit.outer) {
+          slotsToRender.push({ key: "outer", label: "아우터", item: currentOutfit.outer });
+        }
+        if (currentOutfit.shoes) {
+          slotsToRender.push({ key: "shoes", label: "신발", item: currentOutfit.shoes });
+        }
+        if (currentOutfit.hat) {
+          slotsToRender.push({ key: "hat", label: "모자", item: currentOutfit.hat });
+        }
+
+        const pinnedCount = Object.keys(pinnedSlots).length;
+        const styleName = STYLE_TAG_LABEL[currentOutfit.style || selectedStyle];
+        const modeTitle = `${styleName} 코디 세트`;
+
+        let missingNotice = "";
+        if (!currentOutfit.top || !currentOutfit.bottom) {
+          missingNotice = !currentOutfit.bottom
+            ? "하의를 추가하면 상의+하의 풀세트를 추천해 드려요!"
+            : "상의를 추가하면 상의+하의 풀세트를 추천해 드려요!";
+        }
+
+        const reasonText = currentOutfit.reason || buildRecommendationReason(currentOutfit, selectedStyle);
+
+        container.innerHTML = `
+          <div class="codi-board">
+            <div class="codi-board-header">
+              <span class="codi-badge">${modeTitle}</span>
+              <span class="codi-hint">${pinnedCount > 0 ? `${pinnedCount}개 고정됨` : "마음에 드는 옷을 고정해 보세요"}</span>
+            </div>
+            <div class="codi-grid" id="codiGrid"></div>
+            <div class="codi-reason">
+              <span class="codi-reason-icon">💬</span>
+              <span>${reasonText}</span>
+            </div>
+            ${missingNotice ? `<div class="codi-notice">💡 ${missingNotice}</div>` : ""}
+          </div>
+        `;
+
+        const grid = document.getElementById("codiGrid");
+        slotsToRender.forEach(({ key, label, item, wide }) => {
+          const isPinned = pinnedSlots[key]?.id === item.id;
+          const slotEl = document.createElement("div");
+          slotEl.className = `codi-slot ${wide ? "wide" : ""} ${isPinned ? "pinned" : ""}`;
+          const subText = SUBCLASS_KO[item.subClass] || item.subClass || label;
+          const tagLabel = STYLE_TAG_LABEL[item.styleTag || "daily"];
+          const colorDotHtml = item.color
+            ? `<span class="color-dot" style="background:${item.color.hex}"></span><span>${item.color.name} · </span>`
+            : "";
+
+          slotEl.innerHTML = `
+            <div class="codi-slot-top">
+              <span class="slot-label">${label} (${tagLabel})</span>
+              <button type="button" class="pin-btn" data-pin-slot="${key}">
+                ${isPinned ? "📌 고정됨" : "고정"}
+              </button>
+            </div>
+            <div class="codi-img-wrap">
+              <img src="${item.imageDataUrl}" alt="${label}" />
+            </div>
+            <div class="codi-sub">${colorDotHtml}<span>${subText}</span></div>
+          `;
+          grid.appendChild(slotEl);
+        });
+
+        grid.querySelectorAll("[data-pin-slot]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.pinSlot;
+            togglePin(key, currentOutfit[key]);
+          });
+        });
+      }
+
+      // ===================== Init =====================
+      async function init() {
+        try {
+          closetItems = await dbGetAll();
+          await ensureItemsNormalized(closetItems);
+        } catch (e) {
+          console.error("IndexedDB 초기화 오류:", e);
+          closetItems = [];
+        }
+        updateHeaderCount();
+        renderCodiTab();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
